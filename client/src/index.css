@@ -1,0 +1,448 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-ink font-body text-parchment antialiased;
+    margin: 0;
+  }
+
+  .font-display {
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input:focus {
+    outline: none;
+  }
+}
+
+@layer components {
+  /* ----------------------------------------------------------------------- */
+  /* Atmosphere                                                              */
+  /* ----------------------------------------------------------------------- */
+
+  .app-shell {
+    @apply relative min-h-screen overflow-hidden;
+    background-image:
+      var(--noise),
+      radial-gradient(ellipse 62% 52% at 50% 42%, rgba(139, 74, 38, 0.32), transparent 70%),
+      radial-gradient(circle at 12% 14%, rgba(212, 175, 55, 0.11), transparent 32%),
+      radial-gradient(circle at 86% 84%, rgba(99, 102, 241, 0.12), transparent 36%),
+      repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.17) 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, #1b120c 0%, #0c0806 100%);
+    background-blend-mode: overlay, normal, normal, normal, normal, normal;
+  }
+
+  .app-shell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(0, 0, 0, 0.78) 100%);
+  }
+
+  .table-felt {
+    background-image:
+      var(--noise),
+      radial-gradient(ellipse at 50% 44%, rgba(168, 92, 43, 0.38), transparent 62%),
+      radial-gradient(ellipse at 50% 50%, rgba(74, 20, 32, 0.34), transparent 72%),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 3px, transparent 3px 12px),
+      linear-gradient(155deg, #2a180f 0%, #160c08 55%, #0c0806 100%);
+    background-blend-mode: overlay, normal, normal, normal, normal;
+    box-shadow:
+      inset 0 0 90px 20px rgba(0, 0, 0, 0.62),
+      inset 0 0 0 1px rgba(212, 175, 55, 0.16),
+      0 18px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ----------------------------------------------------------------------- */
+  /* Panels, plaques and frames                                              */
+  /* ----------------------------------------------------------------------- */
+
+  .panel {
+    @apply relative rounded-2xl border border-brass/45 shadow-card;
+    background-image:
+      var(--noise),
+      linear-gradient(155deg, rgba(43, 26, 16, 0.97), rgba(18, 11, 7, 0.98));
+    background-blend-mode: overlay, normal;
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, 0.18),
+      inset 0 0 44px rgba(0, 0, 0, 0.68),
+      0 18px 45px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-ornate {
+    @apply panel;
+    border-color: rgba(212, 175, 55, 0.62);
+    box-shadow:
+      inset 0 0 0 2px rgba(12, 8, 6, 0.92),
+      inset 0 0 0 3px rgba(212, 175, 55, 0.26),
+      inset 0 0 54px rgba(0, 0, 0, 0.72),
+      0 22px 52px rgba(0, 0, 0, 0.62);
+  }
+
+  .panel-ornate::before,
+  .panel-ornate::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+    opacity: 0.8;
+  }
+
+  .panel-ornate::before {
+    top: 9px;
+    left: 9px;
+    border-top: 2px solid rgba(212, 175, 55, 0.85);
+    border-left: 2px solid rgba(212, 175, 55, 0.85);
+  }
+
+  .panel-ornate::after {
+    right: 9px;
+    bottom: 9px;
+    border-right: 2px solid rgba(212, 175, 55, 0.85);
+    border-bottom: 2px solid rgba(212, 175, 55, 0.85);
+  }
+
+  .scroll-panel {
+    @apply relative rounded-2xl border-2 border-[#3a2614] shadow-card;
+    background-image:
+      var(--noise),
+      linear-gradient(160deg, #f6edda 0%, #e9dabb 52%, #d3bd95 100%);
+    background-blend-mode: multiply, normal;
+    box-shadow:
+      inset 0 0 0 2px rgba(212, 175, 55, 0.62),
+      inset 0 0 26px rgba(107, 66, 24, 0.28),
+      0 16px 36px rgba(0, 0, 0, 0.56);
+    color: #3a2614;
+  }
+
+  .scroll-panel::before,
+  .scroll-panel::after {
+    content: '✦';
+    position: absolute;
+    top: 6px;
+    color: rgba(138, 94, 20, 0.7);
+    font-family: Cinzel, Georgia, serif;
+    font-size: 0.7rem;
+    pointer-events: none;
+  }
+
+  .scroll-panel::before {
+    left: 9px;
+  }
+
+  .scroll-panel::after {
+    right: 9px;
+  }
+
+  .rune-plaque {
+    @apply rounded-xl border border-brass/40;
+    background-image: var(--noise), linear-gradient(155deg, rgba(43, 26, 16, 0.94), rgba(12, 8, 6, 0.92));
+    background-blend-mode: overlay, normal;
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, 0.14),
+      0 8px 18px rgba(0, 0, 0, 0.42);
+  }
+
+  .rune-altar {
+    @apply rounded-2xl border border-brass/60;
+    background-image:
+      var(--noise),
+      linear-gradient(155deg, #3a3029 0%, #1b1511 68%, #100c09 100%);
+    background-blend-mode: overlay, normal;
+    box-shadow:
+      inset 0 0 0 2px rgba(12, 8, 6, 0.9),
+      inset 0 0 20px rgba(0, 0, 0, 0.75),
+      0 8px 18px rgba(0, 0, 0, 0.5);
+  }
+
+  .player-plaque {
+    @apply rounded-xl border border-brass/35;
+    background-image: var(--noise), linear-gradient(160deg, rgba(43, 26, 16, 0.9), rgba(12, 8, 6, 0.88));
+    background-blend-mode: overlay, normal;
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, 0.1),
+      0 8px 16px rgba(0, 0, 0, 0.38);
+  }
+
+  /* ----------------------------------------------------------------------- */
+  /* Typography and buttons                                                   */
+  /* ----------------------------------------------------------------------- */
+
+  .gold-title {
+    background: linear-gradient(180deg, #f7e3a6 0%, #d4af37 55%, #aa771c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.85));
+  }
+
+  .brass-button {
+    @apply rounded-xl border border-[#f0d486] px-5 py-3 font-display font-semibold tracking-wide text-[#1b120c] transition-all duration-200;
+    background: linear-gradient(180deg, #e9cd74 0%, #d4af37 40%, #aa771c 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 205, 0.75),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+      0 6px 18px rgba(0, 0, 0, 0.48);
+  }
+
+  .brass-button:hover:not(:disabled) {
+    filter: brightness(1.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 205, 0.85),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+      0 0 26px rgba(212, 175, 55, 0.5);
+  }
+
+  .brass-button:disabled {
+    opacity: 0.4;
+    filter: saturate(0.4);
+  }
+
+  .plaque-button {
+    @apply rounded-xl border border-brass/45 px-5 py-3 text-base font-semibold text-parchment/85 transition-all duration-200;
+    background-image: linear-gradient(160deg, rgba(43, 26, 16, 0.9), rgba(12, 8, 6, 0.88));
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.12), 0 6px 14px rgba(0, 0, 0, 0.38);
+  }
+
+  .plaque-button:hover:not(:disabled) {
+    border-color: rgba(212, 175, 55, 0.8);
+    color: #f7e3a6;
+  }
+
+  .brass-token {
+    @apply grid h-14 min-w-[56px] place-items-center rounded-xl border border-[#f0d486] px-2 font-display text-xl font-semibold text-[#2b1a10] transition-all duration-200;
+    background: linear-gradient(180deg, #f2dc95 0%, #d4af37 42%, #9c6b18 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 205, 0.8),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.32),
+      0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .brass-token:hover:not(:disabled) {
+    filter: brightness(1.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 250, 222, 0.9),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.3),
+      0 0 26px rgba(212, 175, 55, 0.7);
+  }
+
+  .brass-token:disabled {
+    opacity: 0.35;
+    filter: saturate(0.3);
+    text-decoration: line-through;
+  }
+
+  .ink-field {
+    @apply w-full rounded-xl border border-brass/35 bg-[#f4ebd8]/95 px-4 py-3 text-[#2b1a10] outline-none transition-colors duration-200;
+    box-shadow: inset 0 0 12px rgba(107, 66, 24, 0.18);
+  }
+
+  .ink-field::placeholder {
+    color: rgba(76, 51, 24, 0.5);
+  }
+
+  .ink-field:focus {
+    border-color: rgba(170, 119, 28, 0.9);
+    box-shadow: inset 0 0 12px rgba(107, 66, 24, 0.18), 0 0 18px rgba(212, 175, 55, 0.25);
+  }
+
+  /* ----------------------------------------------------------------------- */
+  /* Cards                                                                    */
+  /* ----------------------------------------------------------------------- */
+
+  /* Hand fan: static hitbox slots + freely transformed, non-interactive cards. */
+  .hand-viewport {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.35) transparent;
+  }
+
+  .hand-viewport::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .hand-viewport::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .hand-viewport::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(212, 175, 55, 0.35);
+  }
+
+  .hand-stage {
+    /* Size and card metrics are set inline by Hand.tsx. */
+    isolation: isolate;
+  }
+
+  .hand-card {
+    @apply rounded-xl;
+    width: var(--hand-card-w, 130px);
+    height: var(--hand-card-h, 184px);
+  }
+
+  /* The artwork is authored at a reference size and scales with the card. */
+  .hand-card-content {
+    position: absolute;
+    inset: 0;
+    transform: scale(var(--hand-card-scale, 1));
+    transform-origin: center;
+  }
+
+  .hand-visual {
+    transform-origin: 50% 100%;
+    will-change: transform;
+  }
+
+  /* Static, adjacent hitbox. Never rotated, scaled, translated or lifted. */
+  .hand-hitbox {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 200;
+    transform: none;
+  }
+
+  .card-frame {
+    @apply relative overflow-hidden border-2;
+    border-color: #2b1a10;
+    background-image:
+      var(--noise),
+      linear-gradient(160deg, #f6edda 0%, #eadfc4 52%, #d4c09c 100%);
+    background-blend-mode: multiply, normal;
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, 0.8),
+      inset 0 0 18px rgba(90, 55, 20, 0.32),
+      0 12px 26px rgba(0, 0, 0, 0.55);
+  }
+
+  .card-frame--wizard {
+    background-image:
+      var(--noise),
+      radial-gradient(circle at 50% 46%, rgba(99, 102, 241, 0.42), transparent 58%),
+      linear-gradient(160deg, #17123a 0%, #0d0a22 62%, #1d0f33 100%);
+    background-blend-mode: overlay, normal, normal;
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, 0.85),
+      inset 0 0 26px rgba(99, 102, 241, 0.5),
+      0 0 22px rgba(168, 85, 247, 0.4),
+      0 12px 26px rgba(0, 0, 0, 0.6);
+  }
+
+  .card-frame--jester {
+    background-image:
+      var(--noise),
+      radial-gradient(circle at 28% 26%, rgba(170, 119, 28, 0.16) 0 3px, transparent 4px),
+      radial-gradient(circle at 74% 72%, rgba(45, 212, 191, 0.16) 0 3px, transparent 4px),
+      linear-gradient(160deg, #eee5cc 0%, #dcd0b2 58%, #c6b58f 100%);
+    background-blend-mode: multiply, normal, normal, normal;
+  }
+
+  .card-frame--back {
+    background-image:
+      var(--noise),
+      radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.28), transparent 60%),
+      linear-gradient(155deg, #251c4b 0%, #171334 58%, #0f0c22 100%);
+    background-blend-mode: overlay, normal, normal;
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, 0.6),
+      inset 0 0 24px rgba(0, 0, 0, 0.7),
+      0 12px 26px rgba(0, 0, 0, 0.55);
+  }
+
+  /* State-driven glow: the visual card moves, the hitbox slot does not. */
+  .hand-card--hovered {
+    box-shadow:
+      inset 0 0 0 2px rgba(247, 227, 166, 0.98),
+      inset 0 0 24px rgba(212, 175, 55, 0.38),
+      0 0 28px 6px rgba(212, 175, 55, 0.62),
+      0 0 46px 12px rgba(99, 102, 241, 0.36),
+      0 22px 40px rgba(0, 0, 0, 0.66);
+  }
+
+  .card-blocked {
+    @apply cursor-not-allowed;
+    filter: saturate(0.5) brightness(0.7);
+  }
+
+  /* Blocked cards stay inspectable: hovering brings back full brightness. */
+  .hand-card--blocked-hovered {
+    filter: saturate(0.95) brightness(1.02);
+  }
+
+  /* Dark parchment surface for the end-of-game score graph. */
+  .score-chart {
+    background-image:
+      var(--noise),
+      linear-gradient(160deg, #2a1c13 0%, #1b110b 60%, #120b07 100%);
+    background-blend-mode: overlay, normal;
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, 0.2),
+      inset 0 0 34px rgba(0, 0, 0, 0.75),
+      0 10px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .card-emblem {
+    @apply grid place-items-center rounded-full border-2 bg-[#f7efdc]/85;
+    box-shadow: inset 0 0 10px rgba(90, 55, 20, 0.25), 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ----------------------------------------------------------------------- */
+  /* Portraits, seals and small details                                       */
+  /* ----------------------------------------------------------------------- */
+
+  .medallion {
+    @apply relative inline-grid shrink-0 place-items-center rounded-full p-0.5;
+    background: linear-gradient(145deg, #f2d98a 0%, #aa771c 55%, #5c3b0d 100%);
+    box-shadow: 0 0 0 1px rgba(12, 8, 6, 0.9), 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .medallion img,
+  .medallion > div:first-child {
+    @apply h-full w-full rounded-full object-cover;
+  }
+
+  .wax-seal {
+    @apply grid h-7 w-7 shrink-0 place-items-center rounded-full font-display text-sm text-[#f9d9b4];
+    background: radial-gradient(circle at 34% 28%, #b3352b, #6b1110 72%);
+    box-shadow: inset 0 0 0 2px rgba(255, 205, 160, 0.24), 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  .toast-strip {
+    @apply rounded-lg border px-3 py-2.5 text-sm shadow-card;
+    border-color: rgba(170, 119, 28, 0.82);
+    background-image:
+      var(--noise),
+      linear-gradient(90deg, rgba(244, 235, 216, 0.97), rgba(214, 196, 160, 0.93));
+    background-blend-mode: multiply, normal;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
+    color: #33210f;
+  }
+
+  .divider-gold {
+    @apply h-px w-full;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.6), transparent);
+  }
+}
