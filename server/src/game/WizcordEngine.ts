@@ -43,7 +43,6 @@ export interface PlayerInput {
   id: string;
   name: string;
   avatarUrl?: string | null;
-  discordId?: string | null;
   connected?: boolean;
   isBot?: boolean;
 }
@@ -80,7 +79,6 @@ export class WizcordEngine {
       id: input.id,
       name: input.name,
       avatarUrl: input.avatarUrl ?? null,
-      discordId: input.discordId ?? null,
       seat: index,
       connected: input.connected ?? true,
       isBot: input.isBot ?? false,
@@ -211,7 +209,6 @@ export class WizcordEngine {
       id: input.id,
       name: input.name,
       avatarUrl: input.avatarUrl ?? null,
-      discordId: input.discordId ?? null,
       seat: this.state.players.length,
       connected: input.connected ?? true,
       isBot: false,
@@ -255,7 +252,6 @@ export class WizcordEngine {
       id,
       name,
       avatarUrl: null,
-      discordId: null,
       seat: this.state.players.length,
       connected: true,
       isBot: true,

@@ -137,15 +137,12 @@ write_env() {
     if [[ -n "$ORIGIN" ]]; then
       echo "CLIENT_ORIGIN=$ORIGIN"
     fi
-    echo 'DISCORD_CLIENT_ID='
-    echo 'DISCORD_CLIENT_SECRET='
-    echo 'VITE_DISCORD_CLIENT_ID='
     echo "VITE_DEV_BACKEND_URL=http://localhost:$PORT"
   } > "$tmp"
 
   install -o "$APP_USER" -g "$APP_USER" -m 600 "$tmp" "$APP_DIR/.env"
   rm -f "$tmp"
-  ok ".env angelegt (Discord leer = Web-Modus)"
+  ok ".env angelegt"
 }
 
 run_as_app() {
@@ -288,7 +285,7 @@ main() {
   printf '  Logs:     journalctl -u %s -f\n' "$SERVICE"
   printf '  Status:   systemctl status %s\n' "$SERVICE"
   printf '  Update:   Setup-Script erneut ausführen (pullt bei REPO_URL, baut neu, restartet)\n'
-  printf '\nIm Browser: Namen eingeben, Raumcode/Link mit ?room=XXXX teilen. Discord bleibt ungenutzt.\n'
+  printf '\nIm Browser: Namen eingeben, Raumcode/Link mit ?room=XXXX teilen.\n'
 }
 
 main "$@"

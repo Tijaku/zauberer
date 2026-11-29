@@ -21,23 +21,9 @@ export default defineConfig(({ mode }) => {
     server: {
       host: '0.0.0.0',
       port: 5173,
-      // Allows Discord testing through a cloudflared quick tunnel.
-      // For other tunnel domains use __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS.
-      allowedHosts: ['.trycloudflare.com'],
       proxy: {
         '/api': { target: backend, changeOrigin: true },
         '/socket.io': { target: backend, changeOrigin: true, ws: true },
-        '/.proxy/api': {
-          target: backend,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/\.proxy/, ''),
-        },
-        '/.proxy/socket.io': {
-          target: backend,
-          changeOrigin: true,
-          ws: true,
-          rewrite: (path) => path.replace(/^\/\.proxy/, ''),
-        },
       },
     },
     build: {

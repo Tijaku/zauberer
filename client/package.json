@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@discord/embedded-app-sdk": "^2.5.0",
     "@wizcord/shared": "*",
     "lucide-react": "^1.77.0",
     "react": "^19.3.1",

@@ -54,15 +54,12 @@ export interface LobbySettings {
 export interface PlayerProfile {
   name: string;
   avatarUrl: string | null;
-  /** Discord user id, if available. Used only for reconnects. */
-  discordId?: string | null;
 }
 
 export interface Player {
   id: string;
   name: string;
   avatarUrl: string | null;
-  discordId: string | null;
   seat: number;
   connected: boolean;
   /** Server-controlled player without a socket. */
@@ -231,9 +228,7 @@ export interface JoinSession {
 
 export interface JoinRoomPayload {
   profile: PlayerProfile;
-  /** Discord Activity instance id. Takes precedence over roomCode. */
-  instanceId?: string | null;
-  /** Room code for local development / direct browser play. */
+  /** Room code; a new room is created when omitted. */
   roomCode?: string | null;
   session?: JoinSession | null;
 }

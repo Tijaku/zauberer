@@ -14,7 +14,7 @@ function finishedGame(): GameState {
   const engine = new WizcordEngine({
     roomCode: 'TEST01',
     players: [
-      { id: 'p1', name: 'Merlin', avatarUrl: 'https://cdn.discordapp.com/avatar.png' },
+      { id: 'p1', name: 'Merlin', avatarUrl: 'https://example.com/avatar.png' },
       { id: 'b1', name: 'Bot 1', isBot: true },
       { id: 'p3', name: 'Gandalf' },
     ],
@@ -49,7 +49,7 @@ describe('highscores', () => {
     expect(entries.map((entry) => entry.playerName)).toEqual(['Merlin', 'Gandalf']);
     expect(entries[0]).toMatchObject({
       score: 340,
-      avatarUrl: 'https://cdn.discordapp.com/avatar.png',
+      avatarUrl: 'https://example.com/avatar.png',
       playerCount: 3,
       roundsPlayed: 15,
       date: endedAt.toISOString(),

@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import type { PlayerProfile } from '@wizcord/shared';
 import { HighscoreBoard } from '../components/HighscoreBoard';
-import { readMockProfile, saveMockProfile } from '../lib/discord';
+import { readProfile, saveProfile } from '../lib/profile';
 import { roomCodeFromQuery } from '../lib/session';
 
-interface MockEntryScreenProps {
+interface EntryScreenProps {
   onStart: (profile: PlayerProfile, roomCode: string | null) => void;
 }
 
-export function MockEntryScreen({ onStart }: MockEntryScreenProps) {
-  const initial = readMockProfile();
+export function EntryScreen({ onStart }: EntryScreenProps) {
+  const initial = readProfile();
   const [name, setName] = useState(initial.name);
   const [roomCode, setRoomCode] = useState(roomCodeFromQuery() ?? '');
 
@@ -19,9 +19,8 @@ export function MockEntryScreen({ onStart }: MockEntryScreenProps) {
     const profile: PlayerProfile = {
       name: name.trim() || initial.name,
       avatarUrl: null,
-      discordId: null,
     };
-    saveMockProfile(profile);
+    saveProfile(profile);
     onStart(profile, roomCode.trim() || null);
   };
 

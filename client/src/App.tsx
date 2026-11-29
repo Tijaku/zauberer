@@ -1,24 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { PlayerProfile } from '@wizcord/shared';
 import { useGameSounds } from './audio/useSound';
 import { Toasts } from './components/Toasts';
 import { useGameSession } from './hooks/useGameSession';
-import {
-  initDiscordContext,
-  isDiscordFrame,
-  readMockProfile,
-  type AppContext,
-} from './lib/discord';
 import { GameScreen } from './screens/GameScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
-import { MockEntryScreen } from './screens/MockEntryScreen';
+import { EntryScreen } from './screens/EntryScreen';
 
-type Boot =
-  | { status: 'loading' }
-  | { status: 'ready'; context: AppContext }
-  | { status: 'error'; message: string };
-
-interface MockEntry {
+interface Entry {
   profile: PlayerProfile;
   roomCode: string | null;
 }
@@ -35,16 +24,16 @@ function CenterPanel({ title, children }: { title: string; children: React.React
 }
 
 function GameRoot({
-  context,
+  profile,
   roomCode,
   onExit,
 }: {
-  context: AppContext;
+  profile: PlayerProfile;
   roomCode: string | null;
   onExit: () => void;
 }) {
   const { state, connected, status, error, toasts, dismissToast, actions } = useGameSession({
-    context,
+    profile,
     roomCode,
     onExit,
   });
@@ -92,62 +81,13 @@ function GameRoot({
 }
 
 export default function App() {
-  const [boot, setBoot] = useState<Boot>({ status: 'loading' });
-  const [mockEntry, setMockEntry] = useState<MockEntry | null>(null);
+  const [entry, setEntry] = useState<Entry | null>(null);
   const [exited, setExited] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    if (!isDiscordFrame()) {
-      setBoot({
-        status: 'ready',
-        context: { mode: 'mock', instanceId: null, profile: readMockProfile() },
-      });
-      return;
-    }
-
-    initDiscordContext()
-      .then((context) => {
-        if (!cancelled) setBoot({ status: 'ready', context });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setBoot({
-            status: 'error',
-            message: error instanceof Error ? error.message : 'Unbekannter Startfehler',
-          });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const handleExit = useCallback(() => {
-    setMockEntry(null);
+    setEntry(null);
     setExited(true);
   }, []);
-
-  const activeContext = useMemo<AppContext | null>(() => {
-    if (boot.status !== 'ready') return null;
-    if (boot.context.mode === 'discord' || !mockEntry) return boot.context;
-    return { mode: 'mock', instanceId: null, profile: mockEntry.profile };
-  }, [boot, mockEntry]);
-
-  if (boot.status === 'loading') {
-    return <CenterPanel title="Wizcord">Die magische Kartenwelt erwacht …</CenterPanel>;
-  }
-
-  if (boot.status === 'error') {
-    return (
-      <CenterPanel title="Start fehlgeschlagen">
-        <p>{boot.message}</p>
-        <p className="mt-2 text-sm text-parchment/50">Prüfe VITE_DISCORD_CLIENT_ID und die URL-Mappings.</p>
-      </CenterPanel>
-    );
-  }
 
   if (exited) {
     return (
@@ -157,7 +97,7 @@ export default function App() {
           type="button"
           onClick={() => {
             setExited(false);
-            setMockEntry(null);
+            setEntry(null);
           }}
           className="plaque-button mt-6 text-sm text-gold"
         >
@@ -167,23 +107,13 @@ export default function App() {
     );
   }
 
-  if (activeContext?.mode === 'mock' && !mockEntry) {
-    return (
-      <MockEntryScreen
-        onStart={(profile, roomCode) => setMockEntry({ profile, roomCode })}
-      />
-    );
+  if (!entry) {
+    return <EntryScreen onStart={(profile, roomCode) => setEntry({ profile, roomCode })} />;
   }
-
-  if (!activeContext) return null;
 
   return (
     <div className="app-shell min-h-screen">
-      <GameRoot
-        context={activeContext}
-        roomCode={activeContext.instanceId ? null : (mockEntry?.roomCode ?? null)}
-        onExit={handleExit}
-      />
+      <GameRoot profile={entry.profile} roomCode={entry.roomCode} onExit={handleExit} />
     </div>
   );
 }

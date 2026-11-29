@@ -8,3 +8,4 @@ coverage/
 .vite/
 *.tsbuildinfo
 server/data/
+package-lock.zip

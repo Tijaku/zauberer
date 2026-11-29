@@ -1,13 +1,10 @@
 import { io, type Socket } from 'socket.io-client';
 import type { ClientToServerEvents, ServerToClientEvents } from '@wizcord/shared';
-import { isDiscordFrame } from './discord';
 
 export type GameSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 export function createGameSocket(): GameSocket {
-  const path =
-    import.meta.env.VITE_SOCKET_PATH ||
-    (isDiscordFrame() ? '/.proxy/socket.io' : '/socket.io');
+  const path = import.meta.env.VITE_SOCKET_PATH || '/socket.io';
   const url = import.meta.env.VITE_SOCKET_URL || window.location.origin;
 
   return io(url, {
@@ -19,5 +16,5 @@ export function createGameSocket(): GameSocket {
 }
 
 export function socketPath(): string {
-  return import.meta.env.VITE_SOCKET_PATH || (isDiscordFrame() ? '/.proxy/socket.io' : '/socket.io');
+  return import.meta.env.VITE_SOCKET_PATH || '/socket.io';
 }

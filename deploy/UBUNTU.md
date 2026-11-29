@@ -1,7 +1,6 @@
 # Wizcord auf Ubuntu 24.04.4 LTS als Website installieren
 
-Dieses Setup benötigt **kein Discord**. Der Server liefert Client, API und WebSocket unter
-einer Origin aus. Discord-Zugangsdaten bleiben leer.
+Der Server liefert Client, API und WebSocket unter einer Origin aus.
 
 ## Voraussetzungen
 
@@ -76,7 +75,7 @@ sudo env PORT=3010 bash deploy/setup-ubuntu.sh
 1. Installiert `curl`, `git`, `rsync`, `gnupg`, `ufw` und bei Bedarf Node.js 22.
 2. Erstellt den Benutzer `wizcord` ohne Login-Shell und übernimmt `/opt/wizcord`.
 3. Kopiert das Projekt (ohne `.git`, `node_modules`, `dist`, `.env`) bzw. klont/updated das Repo.
-4. Schreibt `.env` mit `PORT`, `HOST`, optional `CLIENT_ORIGIN` und leeren Discord-Werten.
+4. Schreibt `.env` mit `PORT`, `HOST` und optional `CLIENT_ORIGIN`.
    - Mit `DOMAIN`: `HOST=127.0.0.1` → der Port ist nur lokal erreichbar, Caddy proxies davor.
    - Ohne `DOMAIN`: `HOST=0.0.0.0` → direkter Zugriff auf Port 3001.
 5. Führt `npm ci` und `npm run build` als Benutzer `wizcord` aus.

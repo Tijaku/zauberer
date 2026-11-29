@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Crown, Medal, Trophy } from 'lucide-react';
 import type { HighscoreEntry } from '@wizcord/shared';
-import { apiPath } from '../lib/discord';
 import { Avatar } from './Avatar';
 
 const TOP_LIMIT = 10;
@@ -66,7 +65,7 @@ export function HighscoreBoard() {
     const controller = new AbortController();
     setLoading(true);
 
-    fetch(apiPath('/api/highscores'), { signal: controller.signal })
+    fetch('/api/highscores', { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error('Highscores nicht verfügbar');
         return response.json() as Promise<unknown>;

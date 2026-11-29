@@ -4,11 +4,11 @@ import type {
   JoinRoomPayload,
   JoinRoomResult,
   LobbySettings,
+  PlayerProfile,
   Suit,
   ToastPayload,
   ToastTone,
 } from '@wizcord/shared';
-import type { AppContext } from '../lib/discord';
 import { clearSession, loadSession, roomCodeFromQuery, saveSession, writeRoomCodeToQuery } from '../lib/session';
 import { createGameSocket, type GameSocket } from '../lib/socket';
 
@@ -43,14 +43,14 @@ export interface GameSessionResult {
 }
 
 interface Options {
-  context: AppContext;
+  profile: PlayerProfile;
   roomCode: string | null;
   onExit: () => void;
 }
 
 let toastId = 0;
 
-export function useGameSession({ context, roomCode, onExit }: Options): GameSessionResult {
+export function useGameSession({ profile, roomCode, onExit }: Options): GameSessionResult {
   const [state, setState] = useState<ClientGameState | null>(null);
   const [connected, setConnected] = useState(false);
   const [status, setStatus] = useState<'connecting' | 'ready' | 'error'>('connecting');
@@ -62,7 +62,7 @@ export function useGameSession({ context, roomCode, onExit }: Options): GameSess
   const joinRef = useRef<(allowSession: boolean) => void>(() => {});
   const onExitRef = useRef(onExit);
   onExitRef.current = onExit;
-  const scope = context.instanceId ?? roomCode ?? 'mock';
+  const scope = roomCode ?? 'default';
 
   const pushToast = useCallback((payload: ToastPayload) => {
     const id = ++toastId;
@@ -85,11 +85,8 @@ export function useGameSession({ context, roomCode, onExit }: Options): GameSess
     const join = (allowSession: boolean) => {
       const stored = allowSession ? loadSession(scope) : null;
       const payload: JoinRoomPayload = {
-        profile: context.profile,
-        instanceId: context.instanceId,
-        roomCode: context.instanceId
-          ? stored?.roomCode ?? null
-          : roomCode ?? stored?.roomCode ?? roomCodeFromQuery(),
+        profile,
+        roomCode: roomCode ?? roomCodeFromQuery(),
         session: stored ? { playerId: stored.playerId, token: stored.token } : null,
       };
 
@@ -106,8 +103,8 @@ export function useGameSession({ context, roomCode, onExit }: Options): GameSess
         }
 
         saveSession(scope, ack.data);
-        saveSession(context.instanceId ?? ack.data.roomCode, ack.data);
-        if (!context.instanceId) writeRoomCodeToQuery(ack.data.roomCode);
+        saveSession(ack.data.roomCode, ack.data);
+        writeRoomCodeToQuery(ack.data.roomCode);
         setSession(ack.data);
         setStatus('ready');
         setError(null);
@@ -146,7 +143,7 @@ export function useGameSession({ context, roomCode, onExit }: Options): GameSess
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [context, roomCode, scope, pushToast]);
+  }, [profile, roomCode, scope, pushToast]);
 
   const actions: GameActions = {
     updateSettings: (settings) => socketRef.current?.emit('lobby:updateSettings', settings),

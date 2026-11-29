@@ -29,55 +29,11 @@ app.get('/api/highscores', (_req, res) => {
   res.json(listHighscores());
 });
 
-/** Keeps the OAuth client secret on the server. */
-app.post('/api/token', async (req, res) => {
-  const code: unknown = req.body?.code;
-  if (typeof code !== 'string' || !code) {
-    res.status(400).json({ error: 'Missing authorization code' });
-    return;
-  }
-
-  const clientId = process.env.DISCORD_CLIENT_ID;
-  const clientSecret = process.env.DISCORD_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
-    res.status(500).json({ error: 'Discord OAuth credentials are not configured' });
-    return;
-  }
-
-  try {
-    const response = await fetch('https://discord.com/api/oauth2/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: clientId,
-        client_secret: clientSecret,
-        grant_type: 'authorization_code',
-        code,
-      }),
-    });
-
-    const data = (await response.json().catch(() => null)) as {
-      access_token?: string;
-      error?: string;
-    } | null;
-
-    if (!response.ok || !data?.access_token) {
-      res.status(401).json({ error: data?.error ?? 'Token exchange failed' });
-      return;
-    }
-
-    res.json({ access_token: data.access_token });
-  } catch (error) {
-    console.error('Token exchange failed', error);
-    res.status(502).json({ error: 'Token exchange failed' });
-  }
-});
-
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Unknown API route' });
 });
 
-// In production the same process serves the built activity, API and sockets.
+// In production the same process serves the built client, API and sockets.
 const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
 const indexHtml = fileURLToPath(new URL('../../client/dist/index.html', import.meta.url));
 if (existsSync(indexHtml)) {

@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { MAX_PLAYERS, type ClientToServerEvents, type JoinRoomAck, type JoinRoomPayload, type ServerToClientEvents, type SocketData, type ToastPayload } from '@wizcord/shared';
 import type { Server, Socket } from 'socket.io';
 import { GameError, WizcordEngine } from '../game/WizcordEngine.js';
@@ -9,7 +9,6 @@ type GameServer = Server<ClientToServerEvents, ServerToClientEvents, never, Sock
 
 interface Room {
   code: string;
-  instanceId: string | null;
   engine: WizcordEngine;
   tokens: Map<string, string>;
   sockets: Map<string, GameSocket>;
@@ -31,24 +30,13 @@ function sanitizeName(value: unknown): string {
 }
 
 function sanitizeAvatar(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
+  if (typeof value !== 'string' || value.length > 512) return null;
   try {
     const url = new URL(value);
-    if (url.protocol !== 'https:') return null;
-    if (
-      url.hostname === 'cdn.discordapp.com' ||
-      url.hostname === 'media.discordapp.net'
-    ) {
-      return url.toString();
-    }
-    return null;
+    return url.protocol === 'https:' ? url.toString() : null;
   } catch {
     return null;
   }
-}
-
-function sanitizeDiscordId(value: unknown): string | null {
-  return typeof value === 'string' && /^\d{5,25}$/.test(value) ? value : null;
 }
 
 function normalizeRoomCode(value: unknown): string | null {
@@ -66,15 +54,9 @@ function generateRoomCode(): string {
   return code;
 }
 
-function codeFromInstanceId(instanceId: string): string {
-  const hash = createHash('sha256').update(instanceId).digest('hex');
-  return parseInt(hash.slice(0, 10), 16).toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-}
-
 /** Owns rooms, socket-to-player mapping and all client-facing state emission. */
 export class RoomManager {
   private readonly roomsByCode = new Map<string, Room>();
-  private readonly roomsByInstance = new Map<string, Room>();
 
   constructor(private readonly io: GameServer) {}
 
@@ -204,14 +186,6 @@ export class RoomManager {
       return;
     }
 
-    // Discord users can rejoin even if local storage was cleared.
-    if (!player) {
-      const discordId = sanitizeDiscordId(payload.profile?.discordId);
-      if (discordId) {
-        player = room.engine.state.players.find((candidate) => candidate.discordId === discordId);
-      }
-    }
-
     if (!player) {
       if (room.engine.state.phase !== 'lobby') {
         ack({ ok: false, code: 'GAME_IN_PROGRESS', error: 'Die Partie läuft bereits' });
@@ -226,7 +200,6 @@ export class RoomManager {
         id: randomUUID(),
         name,
         avatarUrl: sanitizeAvatar(payload.profile?.avatarUrl),
-        discordId: sanitizeDiscordId(payload.profile?.discordId),
         connected: true,
       });
     } else {
@@ -316,36 +289,21 @@ export class RoomManager {
   // ---------------------------------------------------------------------------
 
   private getOrCreateRoom(payload: JoinRoomPayload): Room {
-    const instanceId =
-      typeof payload.instanceId === 'string' && payload.instanceId.trim()
-        ? payload.instanceId.trim().slice(0, 128)
-        : null;
-
-    if (instanceId) {
-      const existing = this.roomsByInstance.get(instanceId);
-      if (existing) return existing;
-
-      let code = codeFromInstanceId(instanceId);
-      while (this.roomsByCode.has(code)) code = generateRoomCode();
-      return this.createRoom(code, instanceId);
-    }
-
     const requested = normalizeRoomCode(payload.roomCode);
     if (requested) {
       const existing = this.roomsByCode.get(requested);
       if (existing) return existing;
-      return this.createRoom(requested, null);
+      return this.createRoom(requested);
     }
 
     let code = generateRoomCode();
     while (this.roomsByCode.has(code)) code = generateRoomCode();
-    return this.createRoom(code, null);
+    return this.createRoom(code);
   }
 
-  private createRoom(code: string, instanceId: string | null): Room {
+  private createRoom(code: string): Room {
     const room: Room = {
       code,
-      instanceId,
       engine: new WizcordEngine({ roomCode: code }),
       tokens: new Map(),
       sockets: new Map(),
@@ -354,7 +312,6 @@ export class RoomManager {
     };
 
     this.roomsByCode.set(code, room);
-    if (instanceId) this.roomsByInstance.set(instanceId, room);
     return room;
   }
 
@@ -480,7 +437,6 @@ export class RoomManager {
       room.sockets.clear();
       room.tokens.clear();
       this.roomsByCode.delete(room.code);
-      if (room.instanceId) this.roomsByInstance.delete(room.instanceId);
     }, EMPTY_ROOM_TTL_MS);
     room.emptyTimer.unref?.();
   }
