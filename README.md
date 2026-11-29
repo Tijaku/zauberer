@@ -1,5 +1,7 @@
 # Wizcord
 
+> **Disclaimer:** Dieses Projekt wurde größtenteils KI-generiert. Code und Dokumentation sollten entsprechend geprüft werden.
+
 Ein server-autoritatives Multiplayer-Kartenspiel (3–6 Spieler) für den Browser.
 Der Server verwahrt den kompletten Spielzustand; Clients erhalten ausschließlich die eigenen
 Handkarten, den Trumpf, den aktuellen Stich sowie Ansagen/Stiche/Punkte aller Spieler.
