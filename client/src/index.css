@@ -303,12 +303,17 @@
     height: var(--hand-card-h, 184px);
   }
 
-  /* The artwork is authored at a reference size and scales with the card. */
+  /* The artwork is authored at a reference size and scales with the card.
+     Divide by the frame's scale first, otherwise the already-resized artwork
+     would be scaled a second time and its corners would be clipped away. */
   .hand-card-content {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: calc(100% / var(--hand-card-scale, 1));
+    height: calc(100% / var(--hand-card-scale, 1));
     transform: scale(var(--hand-card-scale, 1));
-    transform-origin: center;
+    transform-origin: top left;
   }
 
   .hand-visual {

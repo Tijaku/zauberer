@@ -47,8 +47,13 @@ export function roomCodeFromQuery(): string | null {
   return code && /^[A-Za-z0-9]{3,8}$/.test(code) ? code.toUpperCase() : null;
 }
 
-export function writeRoomCodeToQuery(code: string): void {
+/** Full URL that joins the given room directly, e.g. `https://example.com/?room=ABC123`. */
+export function roomUrl(code: string): string {
   const url = new URL(window.location.href);
-  url.searchParams.set('room', code);
-  window.history.replaceState({}, '', url.toString());
+  url.searchParams.set('room', code.toUpperCase());
+  return url.toString();
+}
+
+export function writeRoomCodeToQuery(code: string): void {
+  window.history.replaceState({}, '', roomUrl(code));
 }

@@ -24,8 +24,20 @@ export const NEIGHBOUR_LEFT_SHIFT_PX = -22;
 export const NEIGHBOUR_RIGHT_SHIFT_PX = 28;
 export const HOVER_CLEARANCE_PX = 8;
 
-export const STAGE_TOP_PADDING_PX = 64;
 export const STAGE_BOTTOM_PADDING_PX = 16;
+
+/**
+ * Space the hand stage needs above the resting cards. The hovered card is
+ * lifted and scaled around its bottom edge, so it grows upward as well; a
+ * fixed padding would clip large cards at the top of the scroll container.
+ */
+export function stageTopPadding(scale: number, cardHeight: number): number {
+  return Math.ceil(
+    HOVER_LIFT_PX * scale +
+      cardHeight * (HOVER_SCALE - 1) +
+      HOVER_CLEARANCE_PX * scale,
+  );
+}
 
 export const MAX_FAN_ANGLE_DEG = 6;
 export const ARC_HEIGHT_PX = 6;
@@ -93,7 +105,7 @@ export function computeHandLayout(
   const count = Math.max(1, cardCount);
   const { width, height } = cardSizeForViewport(viewportWidth);
   const scale = width / HAND_REFERENCE_CARD_WIDTH;
-  const stageHeight = height + STAGE_TOP_PADDING_PX + STAGE_BOTTOM_PADDING_PX;
+  const stageHeight = height + stageTopPadding(scale, height) + STAGE_BOTTOM_PADDING_PX;
 
   // Before the ResizeObserver reports a size, fall back to the viewport.
   const measuredWidth = containerWidth > 0 ? containerWidth : viewportWidth;

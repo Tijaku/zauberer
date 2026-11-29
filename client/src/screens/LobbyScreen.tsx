@@ -5,6 +5,7 @@ import { AudioControls } from '../components/AudioControls';
 import { HighscoreBoard } from '../components/HighscoreBoard';
 import { PlayerSeat } from '../components/PlayerSeat';
 import type { GameActions } from '../hooks/useGameSession';
+import { roomUrl } from '../lib/session';
 
 interface LobbyScreenProps {
   state: ClientGameState;
@@ -59,9 +60,9 @@ export function LobbyScreen({ state, connected, actions }: LobbyScreenProps) {
   const readyPlayers = state.players.filter((player) => player.connected).length;
   const canStart = isHost && connected && readyPlayers >= 3 && state.players.length <= MAX_PLAYERS;
 
-  const copyCode = async () => {
+  const copyRoomLink = async () => {
     try {
-      await navigator.clipboard.writeText(state.roomCode);
+      await navigator.clipboard.writeText(roomUrl(state.roomCode));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -88,12 +89,13 @@ export function LobbyScreen({ state, connected, actions }: LobbyScreenProps) {
           <AudioControls />
           <button
             type="button"
-            onClick={copyCode}
+            onClick={copyRoomLink}
             className="plaque-button flex items-center gap-2 text-sm"
-            title="Raumcode kopieren"
+            title="Einladungslink kopieren"
+            aria-label={`Einladungslink für Raum ${state.roomCode} kopieren`}
           >
             {copied ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />}
-            <span className="text-parchment/55">Raum</span>
+            <span className="text-parchment/55">Raumlink</span>
             <span className="font-display font-bold tracking-widest text-gold">{state.roomCode}</span>
           </button>
           <button
